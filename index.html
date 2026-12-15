@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>万界角色大全 · 本地离线图鉴 v4</title>
+<style>
+:root {
+    --bg: #0b0f1a; --surface: #131a2b; --card: #182136; --card-hover: #1e2943;
+    --border: rgba(148,163,184,0.18); --border-strong: rgba(129,140,248,0.45);
+    --text: #eef2f6; --muted: #94a3b8; --accent: #6366f1; --accent2: #8b5cf6;
+    --emerald: #10b981; --amber: #f59e0b;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+}
+header.topbar {
+    position: sticky; top: 0; z-index: 25; background: rgba(11,15,26,0.94);
+    backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
+}
+.top-inner { max-width: 1380px; margin: 0 auto; padding: 12px 16px 10px; }
+.brand { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+h1 {
+    margin: 0; font-size: 19px; font-weight: 800; letter-spacing: 0.4px;
+    background: linear-gradient(90deg, #e0e7ff, #c4b5fd, #93c5fd);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.brand-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pill {
+    font-size: 12px; color: #c7d2fe; background: rgba(99,102,241,0.16);
+    border: 1px solid rgba(129,140,248,0.32); padding: 4px 10px; border-radius: 999px;
+}
+.pill.fav-pill {
+    color: #fde68a; background: rgba(245,158,11,0.14);
+    border-color: rgba(245,158,11,0.35); cursor: pointer;
+}
+.pill.fav-pill:hover { background: rgba(245,158,11,0.24); }
+
+/* 12-Theme Quick Bar */
+.theme-bar {
+    display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 4px;
+    scrollbar-width: thin; scrollbar-color: #334155 transparent;
+}
+.theme-bar::-webkit-scrollbar { height: 5px; }
+.theme-bar::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+.t-chip {
+    flex: 0 0 auto; padding: 5px 11px; border-radius: 999px; font-size: 12px;
+    background: #141c2f; color: #cbd5e1; border: 1px solid var(--border);
+    cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+}
+.t-chip:hover { border-color: #818cf8; color: #fff; }
+.t-chip.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-color: transparent; color: #fff; font-weight: 600;
+}
+
+.controls { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.inp, .sel {
+    background: #0f1525; color: var(--text); border: 1px solid var(--border);
+    border-radius: 9px; padding: 7px 10px; font-size: 13px; outline: none;
+}
+.inp:focus, .sel:focus { border-color: var(--accent); }
+#search-input { flex: 1 1 210px; min-width: 170px; }
+#cat-select { flex: 0 1 275px; max-width: 100%; }
+#sub-select { flex: 0 1 210px; max-width: 100%; }
+.chk {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px;
+    color: #cbd5e1; cursor: pointer; user-select: none; padding: 0 3px;
+}
+.btn {
+    padding: 7px 11px; border-radius: 9px; border: 1px solid var(--border);
+    background: #1e2840; color: var(--text); font-size: 12.5px; cursor: pointer; white-space: nowrap;
+    transition: background 0.14s ease, border-color 0.14s ease;
+}
+.btn:hover { background: #293654; border-color: rgba(129,140,248,0.4); }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border-color: transparent; color: #fff; font-weight: 600; }
+.btn.emerald { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.45); color: #a7f3d0; }
+.btn.emerald:hover { background: rgba(16,185,129,0.28); }
+.btn.amber { background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.45); color: #fde68a; }
+.btn.amber:hover { background: rgba(245,158,11,0.28); }
+.btn.sm { padding: 5px 9px; font-size: 12px; }
+.btn.danger { background: #7f1d1d; border-color: #991b1b; color: #fecaca; }
+
+.wrap { max-width: 1380px; margin: 0 auto; padding: 10px 16px 36px; }
+.fav-toolbar {
+    display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 11px; padding: 9px 14px; margin-bottom: 10px; font-size: 13px; color: #fde68a;
+}
+.fav-toolbar.show { display: flex; }
+.fav-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+.grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 14px; padding: 10px 0 18px;
+}
+.card {
+    position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; cursor: pointer; display: flex; flex-direction: column;
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.card:hover { transform: translateY(-2px); border-color: #818cf8; background: var(--card-hover); box-shadow: 0 10px 26px rgba(0,0,0,0.36); }
+.cover {
+    position: relative; width: 100%; height: 196px; background: radial-gradient(circle at 50% 42%, #1b243b, #0b101d);
+    display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 4px;
+}
+.cover img { width: 100%; height: 100%; object-fit: contain; object-position: center; }
+body.crop-fill .cover { padding: 0; }
+body.crop-fill .cover img { object-fit: cover; object-position: top center; }
+.no-img, .cover.img-err::after {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 30% 25%, #232d4b, #0e1424); color: #475569;
+    font-size: 26px; font-weight: 800; letter-spacing: 2px;
+}
+.cover.img-err::after { content: '图鉴'; }
+.badge {
+    position: absolute; top: 8px; right: 8px; background: rgba(11,15,26,0.84);
+    color: #c7d2fe; font-size: 11px; padding: 2px 7px; border-radius: 999px;
+    border: 1px solid rgba(129,140,248,0.4);
+}
+.q-badge {
+    position: absolute; bottom: 8px; left: 8px; font-size: 10.5px; padding: 2px 7px;
+    border-radius: 999px; font-weight: 600; backdrop-filter: blur(4px);
+}
+.q-badge.det { background: rgba(16,185,129,0.22); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45); }
+.q-badge.skel { background: rgba(100,116,139,0.32); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.35); }
+.fav-star {
+    position: absolute; top: 7px; left: 7px; z-index: 3; width: 28px; height: 28px;
+    border-radius: 999px; border: 1px solid rgba(148,163,184,0.35);
+    background: rgba(11,15,26,0.78); color: #94a3b8; font-size: 15px; line-height: 1;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: transform 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+.fav-star:hover { transform: scale(1.1); color: #fde68a; border-color: rgba(245,158,11,0.6); }
+.fav-star.on { color: #fbbf24; border-color: rgba(251,191,36,0.7); background: rgba(245,158,11,0.22); }
+
+.card-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.card-cat { font-size: 11px; color: #818cf8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-title { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.35; color: #f8fafc; word-break: break-word; }
+.card-desc { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.pager {
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+    padding: 10px 0 28px; font-size: 13px; color: var(--muted);
+}
+.jump-inp { width: 68px; text-align: center; padding: 6px 8px; font-size: 12.5px; }
+.empty { grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--muted); }
+
+/* Detail Modal */
+.modal {
+    position: fixed; inset: 0; z-index: 50; background: rgba(6,9,16,0.8); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 12px;
+}
+.modal.open { display: flex; }
+.modal-box {
+    width: min(1000px, 100%); max-height: 91vh; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 16px; display: flex; flex-direction: column;
+    overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.68);
+}
+.m-head {
+    padding: 14px 18px; background: #192136; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.m-cat { font-size: 12px; color: #a5b4fc; margin-bottom: 3px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.m-title { margin: 0; font-size: 18px; font-weight: 800; color: #fff; }
+.m-head-btns { display: flex; gap: 7px; flex-wrap: wrap; }
+.m-content {
+    display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 16px;
+    padding: 16px 18px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+.m-left { display: flex; flex-direction: column; gap: 10px; }
+.gallery {
+    background: #0b0f1a; border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.g-img { max-width: 100%; max-height: 380px; border-radius: 8px; object-fit: contain; cursor: zoom-in; }
+.g-bar { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #cbd5e1; }
+.g-empty { padding: 48px 16px; text-align: center; font-size: 13px; color: #64748b; }
+.add-box { display: flex; gap: 6px; flex-wrap: wrap; }
+.add-box .inp { flex: 1 1 140px; padding: 6px 9px; font-size: 12px; }
+.add-box .inp.lbl { flex: 0 1 105px; }
+.m-right { display: flex; flex-direction: column; gap: 10px; }
+.sec { background: #1a2236; border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; }
+.sec-label { font-size: 12px; font-weight: 700; color: #a5b4fc; margin-bottom: 4px; }
+.sec-text { font-size: 13.5px; line-height: 1.72; color: #e2e8f0; word-break: break-word; }
+.zoom {
+    position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.92);
+    display: none; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out;
+}
+.zoom.open { display: flex; }
+.zoom img { max-width: 96vw; max-height: 92vh; object-fit: contain; border-radius: 8px; }
+.toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(16px);
+    background: #1e293b; color: #f8fafc; border: 1px solid rgba(129,140,248,0.5);
+    padding: 8px 16px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s; z-index: 90;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.boot-box { grid-column: 1 / -1; text-align: center; padding: 64px 20px; color: #94a3b8; font-size: 15px; }
+.boot-box strong { color: #e2e8f0; display: block; font-size: 17px; margin-bottom: 8px; }
+.cover.loading { background: linear-gradient(110deg, #111827 25%, #1e293b 50%, #111827 75%); background-size: 200% 100%; animation: skel 1.4s infinite linear; }
+@keyframes skel { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.tip-bar { max-width: 1380px; margin: 10px auto 0; padding: 8px 14px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); border-radius: 10px; color: #bae6fd; font-size: 12px; display: none; justify-content: space-between; align-items: center; gap: 10px; }
+.tip-bar.show { display: flex; }
+
+@media (max-width: 780px) {
+    .m-content { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .cover { height: 132px; }
+    h1 { font-size: 17px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+    <div class="top-inner">
+        <div class="brand">
+            <h1>万界角色大全 · 离线图鉴 v4</h1>
+            <div class="brand-right">
+                <span class="pill" id="stat-pill">正在载入 51,043 条图鉴数据…</span>
+                <span class="pill fav-pill" id="fav-pill" title="点击切换到收藏夹">⭐ 收藏夹 (0)</span>
+            </div>
+        </div>
+        <div class="theme-bar" id="theme-bar"></div>
+        <div class="controls">
+            <input type="search" id="search-input" class="inp" placeholder="搜索角色名 / 英文名 / 分类…">
+            <select id="quality-select" class="sel" title="按详版/骨架/收藏筛选">
+                <option value="all" selected>全部条目</option>
+                <option value="det">✨ 仅看精修详版</option>
+                <option value="skel">🧩 仅看待补骨架</option>
+                <option value="fav">⭐ 我的收藏夹</option>
+            </select>
+            <select id="cat-select" class="sel"><option value="-1">全部 134 大类</option></select>
+            <select id="sub-select" class="sel" title="按小类筛选" style="display:none"><option value="">全部小类</option></select>
+            <select id="img-mode" class="sel" title="切换图片加载模式">
+                <option value="smart" selected>图片：智能省流（秒开）</option>
+                <option value="direct">图片：直连原图</option>
+                <option value="text">图片：纯文字极速</option>
+            </select>
+            <select id="page-size" class="sel" title="每页显示数量">
+                <option value="24" selected>每页 24 条</option>
+                <option value="48">每页 48 条</option>
+                <option value="96">每页 96 条</option>
+            </select>
+            <label class="chk" title="勾选后同时检索角色能力、背景与设定正文"><input type="checkbox" id="search-desc">搜正文</label>
+            <label class="chk"><input type="checkbox" id="only-img">只看有图</label>
+            <label class="chk"><input type="checkbox" id="no-img">仅看缺图</label>
+            <label class="chk"><input type="checkbox" id="only-item">仅看道具装备</label>
+            <button class="btn" id="btn-fit" title="切换完整显示/填满卡片">完整主体</button>
+            <button class="btn" id="btn-check-broken" title="在当前网络下检测裂图并导出清单">裂图检测</button>
+            <button class="btn primary" id="btn-random" title="从当前筛选池随机抽取角色">🎲 随机抽卡</button>
+            <button class="btn" id="btn-reset" title="清空所有筛选条件">重置</button>
+        </div>
+    </div>
+</header>
+<div class="tip-bar" id="tip-bar">
+    <span id="tip-text">提示：如在手机文件管理器/QQ/微信内置预览中白屏或卡顿，请点右上角选择用 Chrome / Edge / Via 等浏览器打开。</span>
+    <button class="btn sm" onclick="this.parentElement.classList.remove('show')">知道了</button>
+</div>
+<main class="wrap">
+    <div class="fav-toolbar" id="fav-toolbar">
+        <span id="fav-toolbar-text">⭐ 收藏夹模式：点击卡片左上角星标可随时增删收藏角色</span>
+        <div class="fav-actions">
+            <button class="btn sm amber" id="btn-copy-favs">一键复制全队召唤指令</button>
+            <button class="btn sm" id="btn-export-favs">导出收藏备份</button>
+            <button class="btn sm" id="btn-import-favs">导入收藏</button>
+            <button class="btn sm danger" id="btn-clear-favs">清空收藏</button>
+        </div>
+    </div>
+    <div class="grid" id="card-grid">
+        <div class="boot-box"><strong>正在高速解析 51,043 条万界角色与道具图鉴数据…</strong>支持 12 主题分册导航、详版/骨架一键筛选、本地收藏夹与一键召唤指令复制。</div>
+    </div>
+    <div class="pager">
+        <button class="btn sm" id="btn-first" disabled>首页</button>
+        <button class="btn" id="btn-prev" disabled>上一页</button>
+        <span id="page-info">载入中…</span>
+        <input type="number" id="jump-page" class="inp jump-inp" min="1" placeholder="页码" title="输入页码后回车直达">
+        <button class="btn sm" id="btn-jump">跳转</button>
+        <button class="btn" id="btn-next" disabled>下一页</button>
+        <button class="btn sm" id="btn-last" disabled>末页</button>
+    </div>
+</main>
+<div class="modal" id="modal"><div class="modal-box" id="modal-inner"></div></div>
+<div class="zoom" id="zoom"></div>
+<div class="toast" id="toast"></div>
+<script id="wanjie-data" type="application/json"></script>
+<script>
+window.__WANJIE_BOOT__ = function() {
+
+(() => {
+    'use strict';
+    if (location.protocol === 'content:') {
+        document.getElementById('tip-bar').classList.add('show');
+    }
+
+    const CUSTOM_KEY = 'wanjie-local-atlas-custom-imgs-v1';
+    const FAV_KEY = 'wanjie-local-atlas-favs-v1';
+    let customImgs = {};
+    let favSet = new Set();
+
+    try {
+        const saved = localStorage.getItem(CUSTOM_KEY);
+        if (saved) customImgs = JSON.parse(saved) || {};
+    } catch (ignore) {}
+    try {
+        const savedFavs = localStorage.getItem(FAV_KEY);
+        if (savedFavs) {
+            const arr = JSON.parse(savedFavs);
+            if (Array.isArray(arr)) favSet = new Set(arr);
+        }
+    } catch (ignore) {}
+
+    const saveCustom = () => {
+        try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(customImgs)); } catch (ignore) {}
+    };
+    const saveFavs = () => {
+        try { localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(favSet))); } catch (ignore) {}
+    };
+
+    const esc = (s) => String(s || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+    const THEME_GROUPS = [["01 即时战略与帝国","01_即时战略与军事历史帝国册",[0,1,2,3,4,5,6,7,8,9,10,11,12]],["02 特摄与超级机器人","02_特摄英雄与超级机器人册",[13,14,15,16,17]],["03 经典热血日漫","03_经典热血日漫与少年漫册",[18,19,20,21,22,23,24,25,26,108,120,121]],["04 型月新番与轻改","04_型月奇幻新番与异世界轻改册",[27,28,84,85,86,87,100,109,110]],["05 国漫仙侠与武侠","05_国漫仙侠武侠与东方玄幻册",[29,30,31,80,81,82,88,111,127]],["06 经典格斗与MUGEN","06_经典格斗游戏与MUGEN殿堂册",[32,33,34,35,36,37,38,39,40,41,42,43]],["07 魂系与欧美RPG","07_硬核动作魂系与欧美RPG大作册",[44,45,46,47,49,50,51,52,53,101,102,103,104,105,115,116,117,118,119,123]],["08 JRPG与任天堂","08_日式RPG经典与主机任天堂册",[48,54,106,107,112,113,114,122,124,125,126]],["09 沙盒独立与东方","09_沙盒独立游戏与东方像素宇宙册",[55,56,57,58,59,99]],["10 萌宠卡牌与页游","10_萌宠养成卡牌与童年页游册",[61,62,63,64,65,66]],["11 二次元手游舰娘","11_二次元手游与舰娘全明星册",[60,90,91,92,93,94,95,96,97,98,128,129,130,131,132,133]],["12 美漫科幻与论外","12_美漫科幻奇幻克苏鲁与论外神魔册",[67,68,69,70,71,72,73,74,75,76,77,78,79,83,89]]];
+
+    const state = {
+        themeIdx: -1,
+        catIdx: -1,
+        sub: '',
+        quality: 'all', // 'all' | 'det' | 'skel' | 'fav'
+        query: '',
+        searchDesc: false,
+        onlyImg: false,
+        noImg: false,
+        onlyItem: false,
+        imgMode: 'smart',
+        pageSize: 24,
+        page: 1,
+        activeId: null,
+        imgIdx: 0
+    };
+
+    let CATS = [];
+    let ITEMS = [];
+    let catCounts = [];
+    let catDetCounts = [];
+    let totalDetCount = 0;
+    let totalImgFiles = 0;
+    let fullWorldCount = 0;
+    let lastFiltered = [];
+
+    function getThumbUrl(url) {
+        if (!url || state.imgMode !== 'smart') return url;
+        if (url.includes('static.wikia.nocookie.net/') && url.includes('/revision/latest')) {
+            if (!url.includes('/scale-to-width')) {
+                const qIdx = url.indexOf('?');
+                const base = qIdx >= 0 ? url.slice(0, qIdx) : url;
+                const qs = qIdx >= 0 ? url.slice(qIdx) : '';
+                if (base.endsWith('/revision/latest')) {
+                    return base + '/scale-to-width-down/640' + qs;
+                }
+            }
+            return url;
+        }
+        if (/^https:\/\/(i\.redd\.it|ddragon\.leagueoflegends\.com|cdna\.artstation\.com|cdnb\.artstation\.com|i[0-9]\.hdslb\.com|pic[0-9]\.iqiyipic\.com|u[0-9]\.iqiyipic\.com|patchwiki\.biligame\.com|i\.namu\.wiki|storage\.moegirl\.org\.cn|syimg\.3dmgame\.com|img\.3dmgame\.com|img1\.gamersky\.com|k\.sinaimg\.cn|c4\.wallpaperflare\.com)\//i.test(url)) {
+            return 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=640&q=85&output=webp';
+        }
+        return url;
+    }
+
+    function getDetailUrl(url) {
+        if (!url) return url;
+        if (state.imgMode === 'smart') {
+            if (url.includes('static.wikia.nocookie.net/') && url.includes('/revision/latest') && !url.includes('/scale-to-width')) {
+                const qIdx = url.indexOf('?');
+                const base = qIdx >= 0 ? url.slice(0, qIdx) : url;
+                const qs = qIdx >= 0 ? url.slice(qIdx) : '';
+                if (base.endsWith('/revision/latest')) {
+                    return base + '/scale-to-width-down/1080' + qs;
+                }
+            }
+            if (/^https:\/\/(i\.redd\.it|ddragon\.leagueoflegends\.com|cdna\.artstation\.com|cdnb\.artstation\.com|i[0-9]\.hdslb\.com|pic[0-9]\.iqiyipic\.com|u[0-9]\.iqiyipic\.com|patchwiki\.biligame\.com|i\.namu\.wiki|storage\.moegirl\.org\.cn|syimg\.3dmgame\.com|img\.3dmgame\.com|img1\.gamersky\.com|k\.sinaimg\.cn|c4\.wallpaperflare\.com)\//i.test(url)) {
+                return 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=1080&q=88&output=webp';
+            }
+        }
+        return url;
+    }
+
+    function toFandomScale(url, w, forceEn) {
+        if (!url || !url.includes('static.wikia.nocookie.net/') || !url.includes('/revision/latest') || url.includes('/scale-to-width')) return null;
+        const qIdx = url.indexOf('?');
+        const base = qIdx >= 0 ? url.slice(0, qIdx) : url;
+        let qs = qIdx >= 0 ? url.slice(qIdx) : '';
+        if (forceEn && !qs.includes('path-prefix=')) {
+            qs = qs ? (qs + '&path-prefix=en') : '?path-prefix=en';
+        }
+        return base.endsWith('/revision/latest') ? (base + '/scale-to-width-down/' + w + qs) : null;
+    }
+
+    window.__wjImgErr = function(imgEl) {
+        const raw = imgEl.getAttribute('data-raw');
+        const step = parseInt(imgEl.getAttribute('data-fb') || '0', 10);
+        if (raw && step === 0) {
+            imgEl.setAttribute('data-fb', '1');
+            const fScale = toFandomScale(raw, 480);
+            if (fScale && imgEl.src !== fScale) { imgEl.src = fScale; return; }
+            const proxyUrl = 'https://wsrv.nl/?url=' + encodeURIComponent(raw) + '&w=640&q=85&output=webp';
+            imgEl.src = (imgEl.src === proxyUrl) ? raw : proxyUrl;
+            return;
+        }
+        if (raw && step === 1) {
+            imgEl.setAttribute('data-fb', '2');
+            const fEn = toFandomScale(raw, 480, true);
+            if (fEn && imgEl.src !== fEn && !raw.includes('path-prefix=')) { imgEl.src = fEn; return; }
+            const proxyUrl = 'https://wsrv.nl/?url=' + encodeURIComponent(raw) + '&w=640&q=85&output=webp';
+            if (imgEl.src !== proxyUrl) { imgEl.src = proxyUrl; return; }
+            if (imgEl.src !== raw) { imgEl.src = raw; return; }
+        }
+        if (raw && step === 2 && imgEl.src !== raw) {
+            imgEl.setAttribute('data-fb', '3');
+            imgEl.src = raw;
+            return;
+        }
+        if (imgEl.parentElement) {
+            imgEl.parentElement.classList.remove('loading');
+            imgEl.parentElement.classList.add('img-err');
+        }
+        imgEl.remove();
+    };
+
+    window.__wjDetailErr = function(imgEl) {
+        const raw = imgEl.getAttribute('data-raw') || imgEl.src;
+        const step = parseInt(imgEl.getAttribute('data-fb') || '0', 10);
+        if (raw && step === 0) {
+            imgEl.setAttribute('data-fb', '1');
+            const fScale = toFandomScale(raw, 1080);
+            if (fScale && imgEl.src !== fScale) { imgEl.src = fScale; return; }
+            const p1 = 'https://wsrv.nl/?url=' + encodeURIComponent(raw) + '&w=1080&q=88&output=webp';
+            imgEl.src = (imgEl.src === p1) ? ('https://wsrv.nl/?url=' + encodeURIComponent(raw) + '&w=640&q=82') : p1;
+            return;
+        }
+        if (raw && step === 1) {
+            imgEl.setAttribute('data-fb', '2');
+            imgEl.src = 'https://wsrv.nl/?url=' + encodeURIComponent(raw) + '&w=640&q=82';
+            return;
+        }
+        if (raw && step === 2 && imgEl.src !== raw) {
+            imgEl.setAttribute('data-fb', '3');
+            imgEl.src = raw;
+            return;
+        }
+        imgEl.alt = '原图与加速节点均加载失败，可在下方粘贴新图床直链替换';
+    };
+
+    function getAllImages(item) {
+        const list = item.imgs.slice();
+        const extra = customImgs[item.keyId];
+        if (Array.isArray(extra)) {
+            const seen = new Set(list.map(x => x.url));
+            for (const c of extra) {
+                if (c && c.url && !seen.has(c.url)) {
+                    seen.add(c.url);
+                    list.push({ label: c.label || '自定义立绘', url: c.url, src: 'custom' });
+                }
+            }
+        }
+        return list;
+    }
+
+    function getActiveThemeSet() {
+        if (state.themeIdx < 0 || state.themeIdx >= THEME_GROUPS.length) return null;
+        return new Set(THEME_GROUPS[state.themeIdx][2]);
+    }
+
+    function getFiltered() {
+        const q = state.query.trim().toLowerCase();
+        const themeSet = getActiveThemeSet();
+        const out = [];
+        for (let i = 0; i < ITEMS.length; i++) {
+            const it = ITEMS[i];
+            if (state.quality === 'det' && !it.isDet) continue;
+            if (state.quality === 'skel' && it.isDet) continue;
+            if (state.quality === 'fav' && !favSet.has(it.keyId)) continue;
+            if (state.catIdx !== -1) {
+                if (it.catIdx !== state.catIdx) continue;
+            } else if (themeSet && !themeSet.has(it.catIdx)) {
+                continue;
+            }
+            if (state.sub && it.sub !== state.sub) continue;
+            const hasImg = it.imgs.length > 0 || (customImgs[it.keyId] && customImgs[it.keyId].length > 0);
+            if (state.onlyImg && !hasImg) continue;
+            if (state.noImg && (hasImg || /^【[^】]+】$/.test(it.title))) continue;
+            if (state.onlyItem && !it.isGear) continue;
+            if (q) {
+                if (!it.hay.includes(q)) {
+                    if (!(state.searchDesc && it.bodyLow.includes(q))) continue;
+                }
+            }
+            out.push(it);
+        }
+        lastFiltered = out;
+        return out;
+    }
+
+    function renderStats() {
+        document.getElementById('stat-pill').textContent =
+            `${ITEMS.length.toLocaleString()} 条目 · ${CATS.length} 大类 · ${totalDetCount.toLocaleString()} 精修详版 · ${fullWorldCount} 满编世界 · ${totalImgFiles.toLocaleString()} 立绘`;
+        document.getElementById('fav-pill').textContent = `⭐ 收藏夹 (${favSet.size})`;
+
+        const qSel = document.getElementById('quality-select');
+        qSel.options[0].textContent = `全部条目 (${ITEMS.length.toLocaleString()})`;
+        qSel.options[1].textContent = `✨ 仅看精修详版 (${totalDetCount.toLocaleString()})`;
+        qSel.options[2].textContent = `🧩 仅看待补骨架 (${(ITEMS.length - totalDetCount).toLocaleString()})`;
+        qSel.options[3].textContent = `⭐ 我的收藏夹 (${favSet.size})`;
+    }
+
+    function renderThemeBar() {
+        const bar = document.getElementById('theme-bar');
+        let html = `<button class="t-chip ${state.themeIdx === -1 ? 'active' : ''}" data-theme="-1">全部 12 分册 (${ITEMS.length.toLocaleString()})</button>`;
+        for (let t = 0; t < THEME_GROUPS.length; t++) {
+            const [label, , ids] = THEME_GROUPS[t];
+            let sum = 0;
+            for (const c of ids) sum += (catCounts[c] || 0);
+            html += `<button class="t-chip ${state.themeIdx === t ? 'active' : ''}" data-theme="${t}">${esc(label)} (${sum.toLocaleString()})</button>`;
+        }
+        bar.innerHTML = html;
+    }
+
+    function renderCatSelect() {
+        const sel = document.getElementById('cat-select');
+        const activeThemeSet = getActiveThemeSet();
+        let html = state.themeIdx === -1
+            ? `<option value="-1">全部 ${CATS.length} 大类 (${ITEMS.length.toLocaleString()})</option>`
+            : `<option value="-1">本分册全部大类</option>`;
+
+        for (let t = 0; t < THEME_GROUPS.length; t++) {
+            if (state.themeIdx !== -1 && state.themeIdx !== t) continue;
+            const [label, , ids] = THEME_GROUPS[t];
+            let opts = '';
+            let gSum = 0;
+            for (const i of ids) {
+                if (i >= 0 && i < CATS.length) {
+                    const cnt = catCounts[i] || 0;
+                    const dcnt = catDetCounts[i] || 0;
+                    gSum += cnt;
+                    const tag = (cnt > 0 && dcnt === cnt) ? `${cnt}·满编★` : `${cnt}·详${dcnt}`;
+                    opts += `<option value="${i}">#${i + 1} ${esc(CATS[i])} (${tag})</option>`;
+                }
+            }
+            if (opts) {
+                html += `<optgroup label="${esc(label)} · ${gSum.toLocaleString()}条">${opts}</optgroup>`;
+            }
+        }
+        sel.innerHTML = html;
+        if (state.catIdx !== -1 && (!activeThemeSet || activeThemeSet.has(state.catIdx))) {
+            sel.value = String(state.catIdx);
+        } else {
+            state.catIdx = -1;
+            sel.value = '-1';
+        }
+    }
+
+    function renderSubSelect() {
+        const sel = document.getElementById('sub-select');
+        if (!sel) return;
+        if (state.catIdx === -1) {
+            sel.style.display = 'none';
+            sel.innerHTML = '<option value="">全部小类</option>';
+            state.sub = '';
+            return;
+        }
+        const subMap = new Map();
+        let total = 0;
+        for (const it of ITEMS) {
+            if (it.catIdx === state.catIdx) {
+                total++;
+                const s = it.sub || '未分组';
+                subMap.set(s, (subMap.get(s) || 0) + 1);
+            }
+        }
+        if (subMap.size <= 1) {
+            sel.style.display = 'none';
+            state.sub = '';
+            return;
+        }
+        let opts = `<option value="">全部小类 (${total})</option>`;
+        for (const [s, cnt] of subMap.entries()) {
+            opts += `<option value="${esc(s)}">${esc(s)} (${cnt})</option>`;
+        }
+        sel.innerHTML = opts;
+        sel.value = state.sub;
+        sel.style.display = '';
+    }
+
+    function renderFavToolbar() {
+        const tb = document.getElementById('fav-toolbar');
+        if (state.quality === 'fav') {
+            tb.classList.add('show');
+            document.getElementById('fav-toolbar-text').textContent =
+                `⭐ 我的收藏夹：共收藏 ${favSet.size} 位角色/道具，可一键复制整队召唤指令或导出备份。`;
+        } else {
+            tb.classList.remove('show');
+        }
+    }
+
+    function toggleFav(keyId, silent) {
+        if (favSet.has(keyId)) {
+            favSet.delete(keyId);
+            if (!silent) showToast('已移出收藏夹');
+        } else {
+            favSet.add(keyId);
+            if (!silent) showToast('已加入 ⭐ 收藏夹');
+        }
+        saveFavs();
+        renderStats();
+        renderFavToolbar();
+        if (state.quality === 'fav') renderGrid();
+    }
+
+    function renderGrid() {
+        renderFavToolbar();
+        const filtered = getFiltered();
+        const totalPages = Math.max(1, Math.ceil(filtered.length / state.pageSize));
+        if (state.page > totalPages) state.page = totalPages;
+        if (state.page < 1) state.page = 1;
+        const slice = filtered.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
+
+        const grid = document.getElementById('card-grid');
+        if (!slice.length) {
+            grid.innerHTML = `<div class="empty">${
+                state.quality === 'fav'
+                    ? '收藏夹还是空的，点击任意角色卡片左上角的 ☆ 星标即可收藏。'
+                    : '没有找到符合条件的角色，试试切换分册、清空搜索词或点击「重置」。'
+            }</div>`;
+        } else {
+            const textMode = state.imgMode === 'text';
+            grid.innerHTML = slice.map(it => {
+                const imgs = getAllImages(it);
+                const first = imgs[0];
+                const preview = it.body.replace(/\n+/g, ' ').slice(0, 68);
+                const isFav = favSet.has(it.keyId);
+                const qTag = it.isDet
+                    ? `<span class="q-badge det">详版</span>`
+                    : `<span class="q-badge skel">骨架</span>`;
+                let coverHtml = '';
+                if (!textMode && first) {
+                    const showUrl = getThumbUrl(first.url);
+                    coverHtml = `<div class="cover loading"><img src="${esc(showUrl)}" data-raw="${esc(first.url)}" alt="${esc(it.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.parentElement&&this.parentElement.classList.remove('loading')" onerror="window.__wjImgErr(this)">${imgs.length ? `<span class="badge">${imgs.length} 图</span>` : ''}${qTag}</div>`;
+                } else {
+                    coverHtml = `<div class="cover"><div class="no-img"><span>${esc(it.shortName.slice(0, 2))}</span></div>${imgs.length ? `<span class="badge">${imgs.length} 图</span>` : ''}${qTag}</div>`;
+                }
+                return `<article class="card" data-id="${it.id}">
+                    <button class="fav-star ${isFav ? 'on' : ''}" data-fav-id="${it.id}" title="${isFav ? '取消收藏' : '加入收藏夹'}">${isFav ? '★' : '☆'}</button>
+                    ${coverHtml}
+                    <div class="card-body">
+                        <div class="card-cat">${esc(it.cat)}</div>
+                        <h3 class="card-title">${esc(it.title)}</h3>
+                        <p class="card-desc">${esc(preview)}…</p>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        document.getElementById('page-info').textContent = `第 ${state.page} / ${totalPages} 页 · 共 ${filtered.length.toLocaleString()} 条`;
+        document.getElementById('jump-page').max = String(totalPages);
+        document.getElementById('jump-page').value = '';
+        document.getElementById('btn-first').disabled = state.page <= 1;
+        document.getElementById('btn-prev').disabled = state.page <= 1;
+        document.getElementById('btn-next').disabled = state.page >= totalPages;
+        document.getElementById('btn-last').disabled = state.page >= totalPages;
+    }
+
+    function formatSections(body) {
+        const lines = body.split(/\r?\n/);
+        const secs = [];
+        let curL = '', curB = [];
+        const re = /^(体型|外貌|背景|能力|弱点\/限制|弱点|限制|性格|防OOC要点|定位|简介|标志装备|经典台词)[:：]\s*(.*)$/;
+        const flush = () => {
+            if (!curL && !curB.length) return;
+            secs.push({ label: curL || '角色设定', text: curB.join('\n').trim() });
+            curL = ''; curB = [];
+        };
+        for (const ln of lines) {
+            const m = ln.match(re);
+            if (m) {
+                flush();
+                curL = m[1];
+                if (m[2].trim()) curB.push(m[2].trim());
+            } else if (ln.trim()) {
+                curB.push(ln);
+            }
+        }
+        flush();
+        return secs.map(s => `<div class="sec">
+            <div class="sec-label">${esc(s.label)}</div>
+            <div class="sec-text">${esc(s.text).replace(/\n/g, '<br>')}</div>
+        </div>`).join('');
+    }
+
+    function openDetail(id) {
+        state.activeId = id;
+        state.imgIdx = 0;
+        renderModal();
+    }
+
+    function closeDetail() {
+        state.activeId = null;
+        document.getElementById('modal').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    function renderModal() {
+        const modal = document.getElementById('modal');
+        if (state.activeId === null) {
+            modal.classList.remove('open');
+            return;
+        }
+        const it = ITEMS[state.activeId];
+        const imgs = getAllImages(it);
+        if (state.imgIdx >= imgs.length) state.imgIdx = Math.max(0, imgs.length - 1);
+        const cur = imgs[state.imgIdx] || null;
+        const isFav = favSet.has(it.keyId);
+
+        document.getElementById('modal-inner').innerHTML = `
+            <div class="m-head">
+                <div>
+                    <div class="m-cat">
+                        <span>${esc(it.cat)}${it.sub ? ' · ' + esc(it.sub) : ''}</span>
+                        <span class="q-badge ${it.isDet ? 'det' : 'skel'}" style="position:static">${it.isDet ? '✨ 精修详版' : '🧩 待补骨架'}</span>
+                    </div>
+                    <h2 class="m-title">${esc(it.title)}</h2>
+                </div>
+                <div class="m-head-btns">
+                    <button class="btn ${isFav ? 'amber' : ''}" id="m-fav-btn">${isFav ? '★ 已收藏' : '☆ 收藏'}</button>
+                    <button class="btn primary" id="m-copy-cmd">复制召唤指令</button>
+                    <button class="btn" id="m-copy-text">复制设定</button>
+                    <button class="btn" id="m-close">关闭</button>
+                </div>
+            </div>
+            <div class="m-content">
+                <div class="m-left">
+                    <div class="gallery">
+                        ${cur ? `
+                            <img class="g-img" id="g-img" src="${esc(getDetailUrl(cur.url))}" data-raw="${esc(cur.url)}" alt="${esc(it.title)}" referrerpolicy="no-referrer" onerror="window.__wjDetailErr(this)">
+                            <div class="g-bar">
+                                ${imgs.length > 1 ? `<button class="btn sm" id="g-prev">上一张</button>` : ''}
+                                <span class="g-lbl">${esc(cur.label)} (${state.imgIdx + 1}/${imgs.length})</span>
+                                ${imgs.length > 1 ? `<button class="btn sm" id="g-next">下一张</button>` : ''}
+                                ${cur.src === 'custom' ? `<button class="btn sm danger" id="g-del">删图</button>` : ''}
+                            </div>
+                        ` : `<div class="g-empty">暂无图片，可在下方粘贴图床直链即时添加</div>`}
+                    </div>
+                    <div class="add-box">
+                        <input class="inp" id="add-url" placeholder="粘贴图片直链 https://...">
+                        <input class="inp lbl" id="add-lbl" placeholder="标签(如战斗图)">
+                        <button class="btn primary sm" id="add-btn">加图</button>
+                    </div>
+                </div>
+                <div class="m-right">
+                    ${formatSections(it.body)}
+                </div>
+            </div>`;
+
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+
+        document.getElementById('m-close').onclick = closeDetail;
+        document.getElementById('m-fav-btn').onclick = () => {
+            toggleFav(it.keyId);
+            renderModal();
+            if (state.quality !== 'fav') {
+                const btn = document.querySelector(`.fav-star[data-fav-id="${it.id}"]`);
+                if (btn) {
+                    const on = favSet.has(it.keyId);
+                    btn.classList.toggle('on', on);
+                    btn.textContent = on ? '★' : '☆';
+                }
+            }
+        };
+        document.getElementById('m-copy-cmd').onclick = () => copyText(`我使用《万界召唤书》召唤【${it.shortName}】。`, '已复制召唤指令');
+        document.getElementById('m-copy-text').onclick = () => copyText(`${it.title}\n所属分类：${it.cat}${it.sub ? ' / ' + it.sub : ''}\n${it.body}`, '已复制角色设定');
+
+        const gImg = document.getElementById('g-img');
+        if (gImg) gImg.onclick = () => {
+            const z = document.getElementById('zoom');
+            z.innerHTML = `<img src="${esc(getDetailUrl(cur.url))}" data-raw="${esc(cur.url)}" referrerpolicy="no-referrer" onerror="window.__wjDetailErr(this)">`;
+            z.classList.add('open');
+        };
+        const gPrev = document.getElementById('g-prev');
+        if (gPrev) gPrev.onclick = () => { state.imgIdx = (state.imgIdx - 1 + imgs.length) % imgs.length; renderModal(); };
+        const gNext = document.getElementById('g-next');
+        if (gNext) gNext.onclick = () => { state.imgIdx = (state.imgIdx + 1) % imgs.length; renderModal(); };
+        const gDel = document.getElementById('g-del');
+        if (gDel) gDel.onclick = () => {
+            customImgs[it.keyId] = (customImgs[it.keyId] || []).filter(x => x.url !== cur.url);
+            if (!customImgs[it.keyId].length) delete customImgs[it.keyId];
+            saveCustom();
+            renderStats();
+            renderGrid();
+            renderModal();
+        };
+        document.getElementById('add-btn').onclick = () => {
+            const u = document.getElementById('add-url').value.trim();
+            const l = document.getElementById('add-lbl').value.trim() || '自定义立绘';
+            if (!/^https?:\/\/\S+$/.test(u)) { showToast('请输入有效的 http/https 图片直链'); return; }
+            if (!Array.isArray(customImgs[it.keyId])) customImgs[it.keyId] = [];
+            customImgs[it.keyId].push({ label: l, url: u });
+            saveCustom();
+            state.imgIdx = getAllImages(it).length - 1;
+            renderStats();
+            renderGrid();
+            renderModal();
+            showToast('已添加立绘');
+        };
+    }
+
+    function copyText(txt, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(() => showToast(msg)).catch(() => fallbackCopy(txt, msg));
+        } else {
+            fallbackCopy(txt, msg);
+        }
+    }
+    function fallbackCopy(txt, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(msg); } catch (ignore) {}
+        ta.remove();
+    }
+    let toastTimer = null;
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 1900);
+    }
+
+    function goPage(p) {
+        const totalPages = Math.max(1, Math.ceil(lastFiltered.length / state.pageSize));
+        state.page = Math.max(1, Math.min(totalPages, p));
+        renderGrid();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function bindEvents() {
+        let searchTimer = null;
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => { state.query = e.target.value; state.page = 1; renderGrid(); }, 160);
+        });
+        document.getElementById('search-desc').addEventListener('change', (e) => {
+            state.searchDesc = e.target.checked;
+            state.page = 1;
+            renderGrid();
+        });
+        document.getElementById('quality-select').addEventListener('change', (e) => {
+            state.quality = e.target.value;
+            state.page = 1;
+            renderGrid();
+        });
+        document.getElementById('fav-pill').addEventListener('click', () => {
+            state.quality = (state.quality === 'fav') ? 'all' : 'fav';
+            document.getElementById('quality-select').value = state.quality;
+            state.page = 1;
+            renderGrid();
+        });
+        document.getElementById('theme-bar').addEventListener('click', (e) => {
+            const btn = e.target.closest('.t-chip');
+            if (!btn) return;
+            state.themeIdx = parseInt(btn.getAttribute('data-theme'), 10);
+            state.catIdx = -1;
+            state.sub = '';
+            state.page = 1;
+            renderThemeBar();
+            renderCatSelect();
+            renderSubSelect();
+            renderGrid();
+        });
+        document.getElementById('cat-select').addEventListener('change', (e) => {
+            state.catIdx = parseInt(e.target.value, 10);
+            state.sub = '';
+            state.page = 1;
+            renderSubSelect();
+            renderGrid();
+        });
+        document.getElementById('sub-select').addEventListener('change', (e) => {
+            state.sub = e.target.value;
+            state.page = 1;
+            renderGrid();
+        });
+        document.getElementById('img-mode').addEventListener('change', (e) => {
+            state.imgMode = e.target.value;
+            renderGrid();
+        });
+        document.getElementById('page-size').addEventListener('change', (e) => {
+            state.pageSize = parseInt(e.target.value, 10) || 24;
+            state.page = 1;
+            renderGrid();
+        });
+        document.getElementById('only-img').addEventListener('change', (e) => {
+            state.onlyImg = e.target.checked;
+            if (state.onlyImg) { state.noImg = false; document.getElementById('no-img').checked = false; }
+            state.page = 1;
+            renderGrid();
+        });
+        document.getElementById('only-item').addEventListener('change', (e) => {
+            state.onlyItem = e.target.checked;
+            state.page = 1;
+            renderGrid();
+        });
+        document.getElementById('no-img').addEventListener('change', (e) => {
+            state.noImg = e.target.checked;
+            if (state.noImg) { state.onlyImg = false; document.getElementById('only-img').checked = false; }
+            state.page = 1;
+            renderGrid();
+        });
+        document.getElementById('btn-fit').addEventListener('click', (e) => {
+            document.body.classList.toggle('crop-fill');
+            e.target.textContent = document.body.classList.contains('crop-fill') ? '填满裁切' : '完整主体';
+        });
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            state.themeIdx = -1;
+            state.catIdx = -1;
+            state.sub = '';
+            state.quality = 'all';
+            state.query = '';
+            state.searchDesc = false;
+            state.onlyImg = false;
+            state.noImg = false;
+            state.onlyItem = false;
+            state.page = 1;
+            document.getElementById('search-input').value = '';
+            document.getElementById('quality-select').value = 'all';
+            document.getElementById('search-desc').checked = false;
+            document.getElementById('only-img').checked = false;
+            document.getElementById('no-img').checked = false;
+            document.getElementById('only-item').checked = false;
+            renderThemeBar();
+            renderCatSelect();
+            renderSubSelect();
+            renderGrid();
+            showToast('已重置全部筛选条件');
+        });
+        document.getElementById('btn-copy-favs').addEventListener('click', () => {
+            const favItems = ITEMS.filter(it => favSet.has(it.keyId));
+            if (!favItems.length) { showToast('收藏夹为空'); return; }
+            const names = favItems.map(it => `【${it.shortName}】`).join('、');
+            copyText(`我使用《万界召唤书》同时召唤：${names}。`, `已复制 ${favItems.length} 位收藏角色的联合召唤指令`);
+        });
+        document.getElementById('btn-export-favs').addEventListener('click', () => {
+            if (!favSet.size) { showToast('收藏夹为空'); return; }
+            copyText(JSON.stringify(Array.from(favSet)), `已复制 ${favSet.size} 条收藏备份数据到剪贴板`);
+        });
+        document.getElementById('btn-import-favs').addEventListener('click', () => {
+            const raw = prompt('请粘贴之前导出的收藏备份 JSON 数据：');
+            if (!raw) return;
+            try {
+                const arr = JSON.parse(raw);
+                if (!Array.isArray(arr)) throw new Error('格式需为数组');
+                let added = 0;
+                for (const k of arr) {
+                    if (typeof k === 'string' && !favSet.has(k)) { favSet.add(k); added++; }
+                }
+                saveFavs();
+                renderStats();
+                renderGrid();
+                showToast(`成功导入 ${added} 条收藏`);
+            } catch (err) {
+                showToast('导入失败：JSON 格式无效');
+            }
+        });
+        document.getElementById('btn-clear-favs').addEventListener('click', () => {
+            if (!favSet.size) return;
+            if (!confirm(`确定清空全部 ${favSet.size} 条收藏吗？`)) return;
+            favSet.clear();
+            saveFavs();
+            renderStats();
+            renderGrid();
+            showToast('已清空收藏夹');
+        });
+        document.getElementById('btn-check-broken').addEventListener('click', async (e) => {
+            const btn = e.target;
+            const targets = getFiltered().filter(it => getAllImages(it).length > 0);
+            if (!targets.length) { showToast('当前筛选结果中没有带图角色'); return; }
+            if (targets.length > 600 && !confirm('当前筛选有 ' + targets.length + ' 位带图角色，建议先选单个分类再检测。确定继续吗？')) return;
+            btn.disabled = true;
+            const broken = [];
+            let done = 0;
+            const checkOne = (url) => new Promise((res) => {
+                const im = new Image();
+                im.referrerPolicy = 'no-referrer';
+                const timer = setTimeout(() => { im.src = ''; res(false); }, 8000);
+                im.onload = () => { clearTimeout(timer); res(im.naturalWidth > 0); };
+                im.onerror = () => { clearTimeout(timer); res(false); };
+                im.src = url;
+            });
+            const conc = 12;
+            let idx = 0;
+            async function worker() {
+                while (idx < targets.length) {
+                    const cur = targets[idx++];
+                    const u = getAllImages(cur)[0].url;
+                    const ok = await checkOne(u);
+                    if (!ok) broken.push(cur.cat + ' | ' + cur.title + ' | ' + u);
+                    done++;
+                    if (done % 10 === 0 || done === targets.length) btn.textContent = '检测中 ' + done + '/' + targets.length;
+                }
+            }
+            await Promise.all(Array.from({length: conc}, worker));
+            btn.disabled = false;
+            btn.textContent = '裂图检测';
+            const txt = broken.length ? broken.join('\n') : '当前筛选的 ' + targets.length + ' 张主图在你的网络环境下全部加载正常！';
+            document.getElementById('modal-inner').innerHTML = '<div style="padding:18px"><h3 style="margin:0 0 10px">本地实测裂图检测结果（异常 ' + broken.length + ' / ' + targets.length + '）</h3><textarea id="broken-out" style="width:100%;height:300px;background:#0b101d;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:10px;font-size:12px">' + esc(txt) + '</textarea><div style="margin-top:10px;display:flex;gap:10px"><button class="btn primary" id="copy-broken">一键复制清单</button><button class="btn" id="close-broken">关闭</button></div></div>';
+            document.getElementById('modal').classList.add('open');
+            document.body.style.overflow = 'hidden';
+            document.getElementById('copy-broken').onclick = () => copyText(txt, '已复制检测清单');
+            document.getElementById('close-broken').onclick = closeDetail;
+        });
+        document.getElementById('btn-random').addEventListener('click', () => {
+            const pool = lastFiltered.length ? lastFiltered : getFiltered();
+            if (!pool.length) return;
+            openDetail(pool[Math.floor(Math.random() * pool.length)].id);
+        });
+        document.getElementById('btn-first').addEventListener('click', () => goPage(1));
+        document.getElementById('btn-prev').addEventListener('click', () => goPage(state.page - 1));
+        document.getElementById('btn-next').addEventListener('click', () => goPage(state.page + 1));
+        document.getElementById('btn-last').addEventListener('click', () => goPage(Math.ceil(lastFiltered.length / state.pageSize)));
+        document.getElementById('btn-jump').addEventListener('click', () => {
+            const v = parseInt(document.getElementById('jump-page').value, 10);
+            if (!isNaN(v)) goPage(v);
+        });
+        document.getElementById('jump-page').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const v = parseInt(e.target.value, 10);
+                if (!isNaN(v)) goPage(v);
+            }
+        });
+        document.getElementById('card-grid').addEventListener('click', (e) => {
+            const favBtn = e.target.closest('.fav-star');
+            if (favBtn) {
+                e.stopPropagation();
+                const id = parseInt(favBtn.getAttribute('data-fav-id'), 10);
+                const it = ITEMS[id];
+                if (it) {
+                    toggleFav(it.keyId);
+                    if (state.quality !== 'fav') {
+                        const on = favSet.has(it.keyId);
+                        favBtn.classList.toggle('on', on);
+                        favBtn.textContent = on ? '★' : '☆';
+                    }
+                }
+                return;
+            }
+            const card = e.target.closest('.card');
+            if (card) openDetail(parseInt(card.getAttribute('data-id'), 10));
+        });
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target.id === 'modal') closeDetail();
+        });
+        document.getElementById('zoom').addEventListener('click', (e) => {
+            e.currentTarget.classList.remove('open');
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.getElementById('zoom').classList.remove('open');
+                closeDetail();
+                return;
+            }
+            if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+            if (state.activeId !== null) {
+                const it = ITEMS[state.activeId];
+                const imgs = getAllImages(it);
+                if (imgs.length > 1) {
+                    if (e.key === 'ArrowLeft') { state.imgIdx = (state.imgIdx - 1 + imgs.length) % imgs.length; renderModal(); }
+                    if (e.key === 'ArrowRight') { state.imgIdx = (state.imgIdx + 1) % imgs.length; renderModal(); }
+                }
+            } else {
+                if (e.key === 'ArrowLeft' && state.page > 1) goPage(state.page - 1);
+                if (e.key === 'ArrowRight') goPage(state.page + 1);
+            }
+        });
+    }
+
+    setTimeout(() => {
+        try {
+            const rawEl = document.getElementById('wanjie-data');
+            const DATA = JSON.parse(rawEl.textContent);
+            rawEl.textContent = '';
+            CATS = DATA.cats || [];
+            const RAW = DATA.items || [];
+            catCounts = new Array(CATS.length).fill(0);
+            catDetCounts = new Array(CATS.length).fill(0);
+            totalDetCount = 0;
+            totalImgFiles = 0;
+
+            ITEMS = RAW.map((r, idx) => {
+                const cat = CATS[r[0]] || '未分类';
+                const sub = r[1] || '';
+                const title = r[2] || '';
+                const imgs = (r[3] || []).map(x => ({ label: x[0], url: x[1], src: 'builtin' }));
+                const body = r[4] || '';
+                const isDet = !body.includes('待补完骨架');
+                const shortName = title.replace(/^【[^】]+】\s*/, '').replace(/\s*[（(][^）)]+[）)]\s*$/, '').trim() || title;
+                const isGear = title.includes('【道具装备】') || sub.includes('道具') || sub.includes('神兵') || sub.includes('武器') || sub.includes('神器');
+
+                catCounts[r[0]] = (catCounts[r[0]] || 0) + 1;
+                if (isDet) {
+                    catDetCounts[r[0]] = (catDetCounts[r[0]] || 0) + 1;
+                    totalDetCount++;
+                }
+                totalImgFiles += imgs.length;
+
+                return {
+                    id: idx,
+                    keyId: cat + '::' + title,
+                    catIdx: r[0],
+                    cat,
+                    sub,
+                    title,
+                    shortName,
+                    imgs,
+                    body,
+                    isDet,
+                    isGear,
+                    hay: (title + ' ' + cat + ' ' + sub).toLowerCase(),
+                    bodyLow: body.toLowerCase()
+                };
+            });
+
+            fullWorldCount = 0;
+            for (let i = 0; i < CATS.length; i++) {
+                if (catCounts[i] > 0 && catDetCounts[i] === catCounts[i]) fullWorldCount++;
+            }
+
+            bindEvents();
+            renderThemeBar();
+            renderCatSelect();
+            renderStats();
+            renderGrid();
+        } catch (err) {
+            document.getElementById('card-grid').innerHTML = `<div class="boot-box"><strong>图鉴载入出错</strong>请使用 Chrome / Edge / Via 浏览器打开本文件。<br><small style="color:#f87171">${esc(err && err.message || err)}</small></div>`;
+        }
+    }, 20);
+})();
+
+};
+(async () => {
+    const CHUNKS = 5;
+    const CATS = ["植物大战僵尸·植物阵营","植物大战僵尸·僵尸亡卒","红色警戒全系列","命令与征服：将军与绝命时刻","命令与征服3：泰伯利亚战争","星际争霸宇宙","魔兽争霸3：艾泽拉斯","魔法门之英雄无敌3","中古战锤：全面战争","战锤40K：银河帝国与混沌","文明系列（含顶流 Mod）","群星（Stellaris 含顶流 Mod）","钢铁雄心4（含大修 Mod）","假面骑士全系列","铠甲勇士宇宙","奥特曼光之国宇宙","特摄怪兽与巨兽图鉴","超级机器人与机甲宇宙","暗黑奇幻与高燃日漫（15部精选）","全职猎人宇宙","火影忍者宇宙","海贼王宇宙","死神（BLEACH）宇宙","龙珠宇宙","JOJO的奇妙冒险","一拳超人宇宙","咒术回战宇宙","型月宇宙（Fate / 月姬）","破圈新番与热门网络动画","国漫与童年经典动画","斗罗大陆宇宙","海虎与武神磁场宇宙","拳皇（KOF）全系列","街头霸王全系列","铁拳（Tekken）宇宙","真人快打（Mortal Kombat）","罪恶装备（Guilty Gear）","苍翼默示录（BlazBlue）","死或生（DOA）","侍魂与月华剑士","饿狼传说与龙虎之拳","刀魂（Soulcalibur）","恶魔战士（魔域幽灵）","MUGEN 同人格斗殿堂","魂系列与艾尔登法环","怪物猎人全系列","鬼泣（Devil May Cry）","虐杀原形（Prototype）","女神转生与人格面具","地下城与勇士（DNF）","暗黑破坏神宇宙","流放之路宇宙（PoE）","英雄联盟宇宙","刀塔2（Dota 2）","任天堂全明星宇宙","我的世界（Minecraft）","泰拉瑞亚（含顶流 Mod）","东方Project（幻想乡）","传说之下（Undertale 与 AU）","独立神作与肉鸽动作游戏","舰娘宇宙（碧蓝航线 / 舰C）","宝可梦（Pokémon）全图鉴","数码宝贝（Digimon）宇宙","游戏王怪兽与决斗者","赛尔号宇宙（Seer）","洛克王国：世界","奥拉星宇宙（Aola Star）","漫威宇宙（Marvel）","DC宇宙（DC Comics）","其他美漫与独立漫画","迪士尼与皮克斯宇宙","梦工厂与吉卜力动画","少年骇客（Ben 10）","成龙历险记宇宙","奇迹少女宇宙","星球大战与经典欧美科幻","科幻军团与动力装甲（光环 / 泰坦 / 质量效应）","哈利波特魔法宇宙","龙与地下城（D&D）","克苏鲁、指环王与猎魔人","东方玄幻与修仙宗门","东西方神话神兵与神兽","妖怪、式神与都市怪谈","SCP基金会与机动特遣队","魔法少女全系列","天使全系列","天使关联世界热门角色","军服公主与军姬全系列","高武格斗与硬派武侠全系列","万界战力天花板与论外神魔","原神（Genshin Impact）全角色图鉴","战双帕弥什（Punishing: Gray Raven）全角色图鉴","命运神界：梦境链接（Illusion Connect）全角色图鉴","鸣潮（Wuthering Waves）全角色图鉴","绝区零（Zenless Zone Zero）全角色图鉴","碧蓝档案（Blue Archive）全角色图鉴","重返未来：1999（Reverse: 1999）全角色图鉴","无期迷途（Path to Nowhere）全角色图鉴","阴阳师（Onmyoji）全式神与首领图鉴","月亮计划宇宙（脑叶公司 / 废墟图书馆 / 边狱巴士）","哆啦A梦（Doraemon）全人物与秘密道具图鉴","侠盗猎车手（GTA）全人物、武器与武装/特殊载具图鉴","赛博朋克 2077 与边缘行者（Cyberpunk）全人物与传奇义体装备图鉴","辐射（Fallout）废土全人物、变种怪物与动力装甲图鉴","生化危机（Resident Evil）全主角、反派与B.O.W.图鉴","上古卷轴（The Elder Scrolls）泰姆瑞尔诸神、魔神与英雄图鉴","最终幻想（Final Fantasy）全系列角色与召唤兽图鉴","塞尔达传说（The Legend of Zelda）全角色、Boss与神兵图鉴","鬼灭之刃（Demon Slayer）全柱、鬼王与日轮刀图鉴","诡秘之主（Lord of the Mysteries）全途径、人物与封印物图鉴","无职转生（Mushoku Tensei）全角色与七大列强图鉴","龙族（Dragon Raja）卡塞尔学院与四大君主图鉴","火焰纹章（Fire Emblem）全系列图鉴","异度神剑（Xenoblade Chronicles）全系列图鉴","王国之心（Kingdom Hearts）全角色与键刃图鉴","合金装备（Metal Gear）全系列角色与兵器图鉴","战神（God of War）全系列诸神、Boss与神兵图鉴","刺客信条（Assassin's Creed）全系列人物与伊甸神器图鉴","荒野大镖客（Red Dead Redemption）全人物与传奇枪械图鉴","无主之地（Borderlands）全秘藏猎人与传奇红字神兵图鉴","家庭教师（HITMAN REBORN!）全家族、指环与匣兵器图鉴","幽游白书（Yu Yu Hakusho）全角色与魔界图鉴","尼尔（NieR）寄叶部队、人工生命与武器图鉴","命运2（Destiny 2）守护者、神明与异域神兵图鉴","猎天使魔女（Bayonetta）全魔女、天使与魔导器图鉴","英雄传说：轨迹系列全人物图鉴","传说系列（Tales of）全历代角色图鉴","轩辕剑（Xuan-Yuan Sword）全角色与十大神器图鉴","崩坏：星穹铁道（Honkai: Star Rail）全角色、星神与令使图鉴","崩坏3（Honkai Impact 3rd）全女武神、律者与英桀图鉴","明日方舟（Arknights）全干员、岁兽与Boss图鉴","碧蓝幻想（Granblue Fantasy）全SSR、十天众与星晶兽图鉴","胜利女神：妮姬（NIKKE）全妮姬、朝圣者与莱彻图鉴","崩坏学园2（Houkai Gakuen 2 / GGZ）全角色、外神与神格武装图鉴"];
+    const pill = document.getElementById('stat-pill');
+    const grid = document.getElementById('card-grid');
+    try {
+        const allItems = [];
+        for (let i = 0; i < CHUNKS; i++) {
+            if (pill) pill.textContent = `正在加载分片数据 (${i + 1}/${CHUNKS})…`;
+            if (grid) grid.innerHTML = `<div class="boot-box"><strong>正在高速加载万界图鉴分片 (${i + 1} / ${CHUNKS})…</strong>请稍候，加载完成后即可离线检索全部 ${51043} 条图鉴。</div>`;
+            const res = await fetch(`./data_${i}.json`);
+            if (!res.ok) throw new Error(`分片 data_${i}.json 加载失败 (HTTP ${res.status})`);
+            const part = await res.json();
+            for (let j = 0; j < part.length; j++) allItems.push(part[j]);
+        }
+        if (pill) pill.textContent = '正在初始化图鉴界面…';
+        document.getElementById('wanjie-data').textContent = JSON.stringify({ cats: CATS, items: allItems });
+        window.__WANJIE_BOOT__();
+    } catch (err) {
+        if (pill) pill.textContent = '载入失败';
+        if (grid) grid.innerHTML = `<div class="boot-box"><strong>图鉴数据载入失败</strong>请确认 index.html 与 data_0.json ~ data_${CHUNKS - 1}.json 已上传至同一目录，并通过网址（如 GitHub Pages）访问。<br><small style="color:#f87171">${String(err && err.message || err)}</small></div>`;
+    }
+})();
+</script>
+</body>
+</html>
